@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Weather App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(to bottom, #4facfe 0%, #00f2fe 100%);
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+        input {
+            width: 90%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            outline: none;
+            text-align: center;
+        }
+        button {
+            width: 95%;
+            padding: 12px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: block; /* Ensures button is visible */
+            margin: 0 auto;
+        }
+        button:hover {
+            background: #00c6ff;
+        }
+        #result { 
+            margin-top: 25px; 
+            min-height: 100px;
+        }
+        .temp { font-size: 3rem; font-weight: bold; margin: 10px 0; }
+        .details { display: flex; justify-content: space-between; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="color: #333;">Weather Checker</h2>
+    <input type="text" id="cityInput" placeholder="Enter city (e.g. Kuala Lumpur)">
+    <button id="checkBtn" onclick="checkWeather()">Check Weather</button>
+
+    <div id="result">
+        </div>
+</div>
+
+<script>
+    async function checkWeather() {
+        const city = document.getElementById('cityInput').value;
+        const resultDiv = document.getElementById('result');
+        const apiKey = '0ca8e5bb812f1bdf4b1266d7df241c52';
+        
+        // lang=en for English language results
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=en`;
+
+        if (!city) {
+            resultDiv.innerHTML = '<p style="color:red">Please enter a city name!</p>';
+            return;
+        }
+
+        resultDiv.innerHTML = '<p>Loading...</p>';
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (data.cod === "404") {
+                resultDiv.innerHTML = '<p style="color:red">City not found. Try again.</p>';
+            } else {
+                const iconUrl = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+                resultDiv.innerHTML = `
+                    <div style="font-size: 1.4rem; font-weight: bold;">${data.name}, ${data.sys.country}</div>
+                    <img src="${iconUrl}" alt="weather icon">
+                    <div class="temp">${Math.round(data.main.temp)}°C</div>
+                    <div style="text-transform: capitalize; color: #666;">${data.weather[0].description}</div>
+                    <div class="details">
+                        <div><strong>Humidity:</strong> ${data.main.humidity}%</div>
+                        <div><strong>Wind:</strong> ${data.wind.speed} m/s</div>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            resultDiv.innerHTML = '<p style="color:red">Error: Could not connect to API.</p>';
+        }
+    }
+</script>
+
+</body>
+</html>
